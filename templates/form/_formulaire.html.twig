@@ -1,0 +1,41 @@
+<form class="formulaire" method="post" action="{{ path('tuteur_enregistrer') }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('tuteur_nouveau') }}">
+
+    <fieldset>
+        <legend>Civilité</legend>
+        {% for code, libelle in civilites %}
+            <label><input type="radio" name="civilite" value="{{ code }}" {{ valeurs.civilite|default('') == code ? 'checked' }}> {{ libelle }}</label>
+        {% endfor %}
+    </fieldset>
+
+    <label>Nom <input name="nom" value="{{ valeurs.nom|default('') }}"></label>
+    <label>Prénom <input name="prenom" value="{{ valeurs.prenom|default('') }}"></label>
+    <label>Email <input type="email" name="email" value="{{ valeurs.email|default('') }}"></label>
+    <label>Téléphone <input name="telephone" value="{{ valeurs.telephone|default('') }}"></label>
+    <label>Entreprise <input name="entreprise" value="{{ valeurs.entreprise|default('') }}"></label>
+
+    <label>Secteur
+        <select name="secteur">
+            <option value="">— Choisir —</option>
+            {% for code, libelle in secteurs %}
+                <option value="{{ code }}" {{ valeurs.secteur|default('') == code ? 'selected' }}>{{ libelle }}</option>
+            {% endfor %}
+        </select>
+    </label>
+
+    <fieldset>
+        <legend>Compétences</legend>
+        {% for code, libelle in competences %}
+            <label><input type="checkbox" name="competences[]" value="{{ code }}" {{ code in valeurs.competences|default([]) ? 'checked' }}> {{ libelle }}</label>
+        {% endfor %}
+    </fieldset>
+
+    <fieldset>
+        <legend>Langues</legend>
+        {% for code, libelle in langues %}
+            <label><input type="checkbox" name="langues[]" value="{{ code }}" {{ code in valeurs.langues|default([]) ? 'checked' }}> {{ libelle }}</label>
+        {% endfor %}
+    </fieldset>
+
+    <button type="submit">Enregistrer</button>
+</form>

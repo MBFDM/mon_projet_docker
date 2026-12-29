@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Repository;
+
+use App\Entity\Coeur;
+use App\Entity\Profil;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+
+/**
+ * @extends ServiceEntityRepository<Coeur>
+ */
+class CoeurRepository extends ServiceEntityRepository
+{
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, Coeur::class);
+    }
+
+    /** @return Coeur[] */
+    public function findMatchs(Profil $moi): array
+    {
+        return $this->createQueryBuilder('c')
+            ->innerJoin(
+                Coeur::class,
+                'r',
+                'WITH',
+                'r.emetteur = c.destinataire AND r.destinataire = c.emetteur'
+            )
+            ->andWhere('c.emetteur = :moi')
+            ->setParameter('moi', $moi)
+            ->orderBy('c.dateEnvoi', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /** @return list<array{id: int, pseudo: string, total: string}> */
+    public function lesPlusAimes(int $limite = 3): array
+    {
+        return $this->createQueryBuilder('c')
+            ->select('d.id AS id, d.pseudo AS pseudo, COUNT(c.id) AS total')
+            ->join('c.destinataire', 'd')
+            ->groupBy('d.id, d.pseudo')
+            ->orderBy('total', 'DESC')
+            ->setMaxResults($limite)
+            ->getQuery()
+            ->getArrayResult();
+    }
+}

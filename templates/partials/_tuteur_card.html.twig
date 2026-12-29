@@ -1,0 +1,9 @@
+{% import 'macros/ui.html.twig' as ui %}
+<article class="card">
+    <h3>{{ tuteur.prenom }} {{ tuteur.nom }} <small>({{ tuteur|initiales }})</small></h3>
+    <p>{{ tuteur.entreprise }}</p>
+    <p><a href="mailto:{{ tuteur.email }}">{{ tuteur.email }}</a></p>
+    <p>{{ tuteur.telephone|tel }}</p>
+    <p>{{ ui.competences(tuteur.competences, competences_labels) }}</p>
+    {% block actions %}{% endblock %}
+</article>

@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tuteurs – {{ parent() }}{% endblock %}
+
+{% block body %}
+    <h1>Tuteurs</h1>
+    <p>
+        <a href="{{ path('tuteur_nouveau') }}">Nouveau tuteur</a> ·
+        <a href="{{ path('tuteur_index', {vue: vue == 'cartes' ? 'table' : 'cartes'}) }}">
+            {{ vue == 'cartes' ? 'Vue tableau' : 'Vue cartes' }}
+        </a>
+    </p>
+
+    {% if vue == 'cartes' %}
+        <div class="grille">
+            {% for tuteur in tuteurs %}
+                <div>
+                    {{ include('partials/_tuteur_card.html.twig') }}
+                    <a href="{{ path('tuteur_show', {id: tuteur.id}) }}">Voir</a>
+                </div>
+            {% else %}
+                <p>Aucun tuteur</p>
+            {% endfor %}
+        </div>
+    {% else %}
+        {% set colonnes = {nom: 'Nom', prenom: 'Prénom', entreprise: 'Entreprise', email: 'Email',
+                           telephone: 'Téléphone', nb_etudiants: 'Nb étudiants', actions: 'Actions'} %}
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    {% for code, libelle in colonnes %}
+                        <th>
+                            {% if code in ['nom', 'entreprise', 'nb_etudiants'] %}
+                                <a href="{{ path('tuteur_index', app.request.query.all|merge({
+                                    sort: code,
+                                    dir: (sort == code and dir == 'asc') ? 'desc' : 'asc'
+                                })) }}">{{ libelle|upper }}</a>
+                                {% if sort == code %}{{ dir == 'asc' ? '▲' : '▼' }}{% endif %}
+                            {% else %}
+                                {{ libelle|upper }}
+                            {% endif %}
+                        </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for tuteur in tuteurs %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ tuteur.nom }}</td>
+                        <td>{{ tuteur.prenom }}</td>
+                        <td>{{ tuteur.entreprise }}</td>
+                        <td>{{ tuteur.email|default('—') }}</td>
+                        <td>{{ tuteur.telephone|default('—') }}</td>
+                        <td>{{ tuteur.etudiants|length }}</td>
+                        <td><a href="{{ path('tuteur_show', {id: tuteur.id}) }}">Voir</a></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="8">Aucun tuteur</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p>{{ tuteurs|length }} tuteur(s)</p>
+    {% endif %}
+{% endblock %}

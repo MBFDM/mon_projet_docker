@@ -1,0 +1,9 @@
+<article class="card">
+    <h3>{{ profil.pseudo }}</h3>
+    <p>{{ profil.age }} ans — {{ profil.ville }}</p>
+    {% if profil.accroche %}
+        <p><em>{{ profil.accroche }}</em></p>
+    {% endif %}
+    <p>{{ profil.description|slice(0, 80) }}{{ profil.description|length > 80 ? '…' }}</p>
+    <a href="{{ path('profil_show', {id: profil.id}) }}">Voir</a>
+</article>

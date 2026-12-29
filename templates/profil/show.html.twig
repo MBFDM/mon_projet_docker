@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ profil.pseudo }} – {{ parent() }}{% endblock %}
+
+{% block body %}
+    {% include 'profil/_carte.html.twig' with {profil: profil} only %}
+
+    <h2>Présentation</h2>
+    <p>{{ profil.description }}</p>
+    <p>Inscrit le {{ profil.dateInscription|date('d/m/Y à H:i') }}</p>
+
+    {% if match %}
+        <p><span class="badge badge-success">C'est un match !</span></p>
+    {% elseif envoye %}
+        <p><span class="badge badge-info">Vous lui avez envoyé un cœur</span></p>
+    {% elseif recu %}
+        <p><span class="badge badge-warning">Ce profil vous a envoyé un cœur</span></p>
+    {% endif %}
+
+    {% if moi and moi.id != profil.id and profil.actif and not envoye %}
+        {% include 'profil/_bouton_coeur.html.twig' %}
+    {% endif %}
+
+    <p>
+        <a href="{{ path('profil_modifier', {id: profil.id}) }}">Modifier</a> ·
+        <a href="{{ path('profil_index') }}">Retour à la liste</a>
+    </p>
+
+    {% if profil.actif %}
+        <form method="post" action="{{ path('profil_desactiver', {id: profil.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('profil_desactiver_' ~ profil.id) }}">
+            <button type="submit">Désactiver</button>
+        </form>
+    {% endif %}
+    <form method="post" action="{{ path('profil_supprimer', {id: profil.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('profil_supprimer_' ~ profil.id) }}">
+        <button type="submit" class="danger">Supprimer définitivement</button>
+    </form>
+{% endblock %}
